@@ -1,0 +1,74 @@
+@use "sass:math"
+@import reset, base/typography
+
+/* Theme settings
+   shared by every page
+$brand: #c69 !default
+$stack: Helvetica, sans-serif
+$breakpoints: (
+  small: 576px,
+  medium: 768px, // tablets
+  large: 992px
+)
+
+// Mixins
+=respond($size)
+  @media (min-width: map-get($breakpoints, $size))
+    @content
+
+@function rem($px, $base: 16px)
+  @return math.div($px, $base) * 1rem
+
+%card-base
+  border-radius: 4px
+
+.card,
+.panel
+  @extend %card-base
+  +respond(medium)
+    padding: rem(24px)
+  font:
+    family: $stack
+    size: 14px
+  :margin 0 auto
+  background: url(http://example.com/bg.png) no-repeat // bg
+  &:hover
+    color: darken($brand, 10%)
+  &.is-empty
+  a[href^="http://"]
+    color: red
+
+@each $name, $glyph in $icons
+  .icon-#{$name}:before
+    content: $glyph
+
+@if $theme == dark
+  body
+    background: #000
+@else if $theme == dim
+  body
+    background: #222
+@else
+  body
+    background: #fff
+
+@keyframes spin
+  from
+    transform: rotate(0)
+  to
+    transform: rotate(360deg)
+
+// note
+  continues here
+
+  and more
+.a
+  +btn(
+    $color: red,
+    $size: 2
+  )
+  --gap: 4px
+  div
+  #{$p}-top: 1px;
+  @include x using ($a)
+    width: $a

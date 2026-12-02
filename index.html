@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sass to SCSS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday developer tool, quiet and exact
+   IDEA a split code editor: indented Sass on the left becoming SCSS on the right
+   PICTURE the two live panes; every brace, semicolon and keyword the converter adds shows in pink
+   COLOUR Sass pink band, white panes, deep plum ink; at night a berry band over plum-black panes
+   TYPE Figtree 800 for the title and buttons, Figtree text, JetBrains Mono for code
+   LAYOUT pink band with title and controls across the top, two panes filling the rest; phone: band, then stacked panes */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140e12);--ink:light-dark(#22101b,#f4e9ef);--band:light-dark(#cc6699,#5e1f41);--bandink:light-dark(#22101b,#fde8f3);--pane:light-dark(#fff,#1c1419);--head:light-dark(#fbf1f6,#241a20);--line:light-dark(#ecd6e1,#3d2c36);--muted:light-dark(#7a6470,#a8919d);--add:light-dark(#b02a6e,#ff8cc6);--fs:14px;--lh:22px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:var(--bandink);padding:22px max(4vw,16px) 20px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 32px}
+h1{margin:0;font-weight:800;font-size:clamp(32px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em}
+header p{margin:6px 0 0;max-width:54ch}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn{font:600 15px/1 Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--bandink);background:transparent;color:var(--bandink);cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
+button:hover,.btn:hover{background:color-mix(in srgb,var(--bandink) 10%,transparent)}
+.primary{background:var(--bandink);color:var(--band)}
+.primary:hover{background:color-mix(in srgb,var(--bandink) 85%,var(--band))}
+button:active,.btn:active{transform:translateY(1px)}
+label.sel{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+select{font:16px Figtree,system-ui,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--bandink);background:var(--pane);color:var(--ink)}
+:focus-visible{outline:3px solid var(--add);outline-offset:2px}
+header :focus-visible{outline-color:var(--bandink)}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+#file:focus-visible+label{outline:3px solid var(--bandink);outline-offset:2px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px max(4vw,16px) 20px;min-height:460px}
+.pane{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--pane);overflow:hidden;min-height:0}
+.pane:focus-within{border-color:var(--add)}
+.ph{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;background:var(--head);border-bottom:1px solid var(--line);min-height:58px}
+.ph h2{margin:0;font-size:18px;font-weight:800}
+.chip{flex:1;font:13px/1.3 "JetBrains Mono",ui-monospace,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph button{border-color:var(--line);color:var(--ink);background:var(--pane)}
+.ph button:hover{border-color:var(--add)}
+.ed{position:relative;flex:1;min-height:0;display:flex;font:var(--fs)/var(--lh) "JetBrains Mono",ui-monospace,monospace;tab-size:4}
+.gut{flex:none;width:3.4em;padding:14px 10px 14px 0;text-align:right;color:var(--muted);white-space:pre;user-select:none;background:var(--pane);border-right:1px solid var(--line);overflow:hidden}
+textarea{flex:1;margin:0;border:0;resize:none;padding:14px 16px;font:inherit;background:transparent;color:var(--ink);white-space:pre;overflow:auto;outline:0;tab-size:inherit}
+textarea::placeholder{color:var(--muted)}
+.out{overflow:auto}
+.out .gut{position:sticky;left:0;z-index:1;min-height:100%;height:max-content}
+pre{margin:0;padding:14px 16px;font:inherit;flex:1}
+#code b{color:var(--add);font-weight:700}
+#code i{font-style:normal;color:var(--muted)}
+#code:empty::before{content:"SCSS appears here as you type.";color:var(--muted)}
+.pane.drag::after{content:"Drop your .sass file";position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--band) 92%,transparent);color:var(--bandink);font:800 24px Figtree,system-ui,sans-serif;border:3px dashed var(--bandink);border-radius:14px}
+#undo[hidden]{display:none}
+@media(max-width:760px){html,body{height:auto}main{grid-template-columns:minmax(0,1fr)}.pane{height:min(68svh,560px);min-height:320px}}
+@media(max-width:600px){:root{--fs:16px;--lh:24px}header{padding-top:18px}.tools{width:100%}}
+@media(prefers-reduced-motion:reduce){button:active,.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Sass to SCSS</h1>
+    <p>Paste indented Sass or upload a <b>.sass</b> file. The SCSS updates as you type, with every added brace, semicolon and keyword in pink.</p>
+  </div>
+  <div class="tools">
+    <input type="file" id="file"><label for="file" class="btn primary">Upload file</label>
+    <button type="button" id="example">Example</button>
+    <button type="button" id="clear">Clear</button>
+    <label class="sel">Indent
+      <select id="unit"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option></select>
+    </label>
+  </div>
+</header>
+<main>
+  <section class="pane" id="inPane" aria-label="Sass input">
+    <div class="ph"><h2>Sass</h2><span class="chip" id="inName" role="status"></span><button type="button" id="undo" hidden>Undo clear</button></div>
+    <div class="ed"><div class="gut" aria-hidden="true"><div id="gin">1</div></div><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste Sass here, or drop a .sass file anywhere on the page." aria-label="Sass source"></textarea></div>
+  </section>
+  <section class="pane" aria-label="SCSS output">
+    <div class="ph"><h2>SCSS</h2><span class="chip" id="outName" role="status"></span><button type="button" id="copy">Copy</button></div>
+    <div class="ed out" id="outBox"><div class="gut" id="gout" aria-hidden="true">1</div><pre><code id="code"></code></pre></div>
+  </section>
+</main>
+<script src="sass2scss.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const src = $('src'), code = $('code'), gin = $('gin'), gout = $('gout'), unitSel = $('unit');
+  const inName = $('inName'), outName = $('outName'), copyBtn = $('copy'), undoBtn = $('undo'), inPane = $('inPane');
+  const EXAMPLE = `@use "sass:math"
+@import reset, base/typography
+
+/* Theme settings, shared by every page
+$brand: #c69 !default
+$stack: "Helvetica Neue", Helvetica, sans-serif
+$breakpoints: (
+  small: 576px,
+  medium: 768px,
+  large: 992px
+)
+
+// Media query helper
+=respond($size)
+  @media (min-width: map-get($breakpoints, $size))
+    @content
+
+@function rem($px, $base: 16px)
+  @return math.div($px, $base) * 1rem
+
+%card-base
+  border-radius: 6px
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .1)
+
+.card,
+.panel
+  @extend %card-base
+  padding: rem(16px)
+  font:
+    family: $stack
+    size: 14px
+  +respond(medium)
+    padding: rem(24px)
+  &:hover
+    border-color: $brand
+  &__title
+    margin: 0 0 rem(8px)
+
+@each $name, $color in (primary: $brand, muted: #777)
+  .text-#{$name}
+    color: $color
+
+@if $theme == dark
+  body
+    background: #111
+@else
+  body
+    background: #fff
+`;
+  const M = sassToScss.MARK;
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const nums = n => Array.from({ length: Math.max(1, n) }, (_, i) => i + 1).join('\n');
+  const outFile = n => n.replace(/\.(sass|txt)$/i, '') + '.scss';
+  let name = 'example.sass', plain = '', cleared = null, timer = 0, noteTimer = 0;
+
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem('sass2scss') || 'null'); } catch (e) { return null; } },
+    set(v) { try { localStorage.setItem('sass2scss', JSON.stringify(v)); } catch (e) {} }
+  };
+  const unit = () => unitSel.value === 'tab' ? '\t' : ' '.repeat(+unitSel.value);
+
+  function showName() {
+    inName.textContent = src.value ? name : '';
+    const n = plain ? plain.replace(/\n$/, '').split('\n').length : 0;
+    outName.textContent = plain ? outFile(name) + ' · ' + n + (n === 1 ? ' line' : ' lines') : '';
+  }
+  function note(msg) {
+    clearTimeout(noteTimer);
+    inName.textContent = msg;
+    noteTimer = setTimeout(showName, 3200);
+  }
+
+  function render() {
+    const text = src.value;
+    let marked = '';
+    try { marked = sassToScss(text, unit(), true); }
+    catch (e) { marked = M[2] + '// Could not convert: ' + (e && e.message || e) + M[3]; }
+    plain = sassToScss.strip(marked);
+    code.innerHTML = esc(marked).split(M[0]).join('<b>').split(M[1]).join('</b>').split(M[2]).join('<i>').split(M[3]).join('</i>');
+    gin.textContent = nums(text.split('\n').length);
+    gout.textContent = nums(plain ? plain.replace(/\n$/, '').split('\n').length : 1);
+    showName();
+    store.set({ src: text, name, unit: unitSel.value });
+  }
+  const later = () => { clearTimeout(timer); timer = setTimeout(render, 60); };
+
+  async function loadFile(f) {
+    if (!f) return;
+    if (f.size > 5e6) return note('That file is over 5 MB');
+    let t;
+    try { t = await f.text(); } catch (e) { return note('Could not read that file'); }
+    if (t.includes('\0')) return note('That is not a text file');
+    name = f.name || 'input.sass';
+    src.value = t; src.scrollTop = 0; undoBtn.hidden = true;
+    render();
+  }
+
+  src.addEventListener('input', () => { undoBtn.hidden = true; if (!src.value) name = 'input.sass'; later(); });
+  src.addEventListener('scroll', () => { gin.style.transform = 'translateY(' + -src.scrollTop + 'px)'; });
+  src.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const ins = t => { if (!document.execCommand('insertText', false, t)) src.setRangeText(t, src.selectionStart, src.selectionEnd, 'end'); later(); };
+    if (e.key === 'Tab' && !e.shiftKey && src.selectionStart === src.selectionEnd) { e.preventDefault(); ins('  '); }
+    else if (e.key === 'Enter' && !e.shiftKey) {
+      const before = src.value.slice(0, src.selectionStart);
+      const ws = before.slice(before.lastIndexOf('\n') + 1).match(/^[ \t]*/)[0];
+      if (ws) { e.preventDefault(); ins('\n' + ws); }
+    }
+  });
+  unitSel.addEventListener('change', render);
+  $('file').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+  $('example').addEventListener('click', () => { name = 'example.sass'; src.value = EXAMPLE; undoBtn.hidden = true; render(); src.scrollTop = 0; });
+  $('clear').addEventListener('click', () => {
+    if (!src.value) return;
+    cleared = { text: src.value, name };
+    src.value = ''; name = 'input.sass'; render(); undoBtn.hidden = false; src.focus();
+  });
+  undoBtn.addEventListener('click', () => {
+    if (!cleared) return;
+    src.value = cleared.text; name = cleared.name; cleared = null; undoBtn.hidden = true; render();
+  });
+  copyBtn.addEventListener('click', async () => {
+    if (!plain) return;
+    const done = t => { copyBtn.textContent = t; setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600); };
+    try { await navigator.clipboard.writeText(plain); done('Copied'); }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents(code);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      done('Press Ctrl+C');
+    }
+  });
+
+  let depth = 0;
+  const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  document.addEventListener('dragenter', e => { if (hasFiles(e)) { depth++; inPane.classList.add('drag'); } });
+  document.addEventListener('dragleave', e => { if (hasFiles(e) && --depth <= 0) { depth = 0; inPane.classList.remove('drag'); } });
+  document.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  document.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); depth = 0; inPane.classList.remove('drag');
+    loadFile(e.dataTransfer.files[0]);
+  });
+
+  const saved = store.get();
+  if (saved && typeof saved.src === 'string' && saved.src.trim()) {
+    src.value = saved.src; name = typeof saved.name === 'string' && saved.name ? saved.name : 'input.sass';
+  } else src.value = EXAMPLE;
+  if (saved && ['2', '4', 'tab'].includes(saved.unit)) unitSel.value = saved.unit;
+  render();
+}
+</script>
+</body>
+</html>
